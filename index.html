@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RepostRank</title>
+<meta name="claude:search" content="RepostRank is a simple tool that counts how many TikTok videos you have reposted. Upload the JSON file from your TikTok data download and it shows a live timer with an estimated time, then your all-time total reposts, a yearly breakdown and your latest reposts. A shared leaderboard ranks people with the most reposts and refreshes every 10 seconds, shows the top 5 first and has a search to find anyone’s rank. Made by kesnaruto. If nothing is found it says Not available.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fafafa;--card:#fff;--text:#121212;--muted:#6b6b76;--line:#e6e6ea;--accent:#fe2c55;--accent2:#25f4ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0e11;--card:#18181d;--text:#f3f3f5;--muted:#9a9aa6;--line:#2a2a32}}
+:root[data-theme="dark"]{--bg:#0e0e11;--card:#18181d;--text:#f3f3f5;--muted:#9a9aa6;--line:#2a2a32}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:20px 16px 40px}
+main{max-width:560px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.file{display:block;text-align:center;border-radius:12px;padding:16px;font-size:16px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+.file input{display:none}
+.big{font-size:64px;font-weight:800;line-height:1;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lbl{color:var(--muted);font-size:14px;margin-top:6px}
+.track{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:12px 0 8px}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+.clock{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.bar span:first-child{width:64px;color:var(--muted)}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--accent)}
+.item{padding:9px 0;border-top:1px solid var(--line);font-size:13px;word-break:break-all}
+.item:first-child{border-top:0}
+.item small{color:var(--muted);display:block}
+.msg{font-size:14px;line-height:1.5}
+.msg b{display:block;margin-bottom:4px}
+.na{font-size:28px;font-weight:800;color:var(--accent)}
+h2{font-size:15px;margin:0 0 8px}
+body.w main{display:none}
+body:not(.w) #welcome{display:none}
+#welcome{max-width:560px;margin:0 auto;text-align:center;padding-top:24px}
+#welcome .logo{font-size:56px}
+#welcome h1{font-size:34px;margin:6px 0}
+#welcome ol{text-align:left;padding-left:20px;margin:8px 0;font-size:14px;line-height:1.7}
+#welcome .go{width:100%;border:0;border-radius:12px;padding:16px;font-size:17px;font-weight:700;background:var(--accent);color:#fff;cursor:pointer;margin-top:4px}
+#welcome .by{text-align:left}
+.by{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text)}
+.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:20px;flex:none}
+.by b{display:block;font-size:15px}
+.by span{font-size:13px;color:var(--muted)}
+.lrow{display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid var(--line);font-size:15px}
+.lrow:first-child{border-top:0}
+.lrow>span:first-child{width:48px;text-align:center;color:var(--muted)}
+.hd{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-top:0;padding:4px 8px}
+.hd b{font-weight:600}
+.lrow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow.me{background:var(--bg);border-radius:10px}
+.sq{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px;margin:4px 0 8px}
+.morebtn{width:100%;margin-top:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:12px;font-size:15px;font-weight:600;cursor:pointer}
+.morebtn:disabled{opacity:.5;cursor:default}
+.lh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.lh span{font-size:12px;color:var(--muted)}
+.sub2{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.sub2 input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px;margin:8px 0}
+.sub2 button{width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:600;background:var(--accent);color:#fff;cursor:pointer}
+</style>
+</head>
+<body class="w">
+<div id="welcome">
+<div class="logo">🔁</div>
+<h1>Welcome to RepostRank</h1>
+<p class="sub">Count all your reposts and see who has the most.</p>
+<button class="go" id="start" style="margin:0 0 14px">Get started</button>
+<a class="card by" href="https://www.tiktok.com/@kesnaruto" target="_blank" rel="noopener noreferrer">
+<div class="av">K</div>
+<div><b>Made by kesnaruto</b><span>tiktok.com/@kesnaruto</span></div>
+</a>
+<div class="card msg" style="text-align:left">
+<b>How to get your JSON file</b>
+<ol>
+<li>Open TikTok and go to your Profile</li>
+<li>Tap the menu, then Settings and privacy</li>
+<li>Tap Account, then Download your data</li>
+<li>Choose JSON and set the date range to All time</li>
+<li>Request it, wait until it’s ready, then download it</li>
+<li>Come back here and upload the file</li>
+</ol>
+</div>
+</div>
+<main>
+<h1>RepostRank</h1>
+<p class="sub">Upload your TikTok JSON file to count your reposts.</p>
+
+<div class="card">
+<label class="file">Choose JSON file<input type="file" id="file" accept=".json,application/json,.txt"></label>
+</div>
+
+<div id="out"></div>
+
+<div class="card" id="board">
+<div class="lh"><h2 style="margin:0">🏆 Repost Leaderboard</h2><span id="cd">Refreshes every 10 sec</span></div>
+<input id="sq" class="sq" placeholder="🔍 Search a name">
+<div class="lbl" id="myrank" style="margin:0 0 8px"></div>
+<div class="lrow hd"><span>Rank</span><span class="nm">Name</span><b>Reposts</b></div>
+<div id="rows" style="max-height:60vh;overflow-y:auto"><div class="lbl">Loading…</div></div>
+<button id="more" class="morebtn">Show more</button>
+<div class="sub2" id="submitBox">
+<div class="lbl">Your count: <b id="myCount">0</b></div>
+<input id="nm" maxlength="20" placeholder="Your name or @username">
+<button id="post">Add me to the leaderboard</button>
+<div class="lbl" id="pmsg"></div>
+</div>
+</div>
+
+<div class="card msg">
+<b>How to get your JSON</b>
+TikTok app → Profile → Menu → Settings and privacy → Account → Download your data → choose JSON, and set the date range to All time. When it’s ready, upload the file here.
+</div>
+<a class="card by" href="https://www.tiktok.com/@kesnaruto" target="_blank" rel="noopener noreferrer">
+<div class="av">K</div>
+<div><b>Made by kesnaruto</b><span>tiktok.com/@kesnaruto</span></div>
+</a>
+</main>
+<script>
+(function(){
+var cfg={apiKey:"AIzaSyClF1SAwxDgU0jziOSbx4-kCz4gQtjwHFo",authDomain:"repostrank.firebaseapp.com",projectId:"repostrank",storageBucket:"repostrank.firebasestorage.app",messagingSenderId:"57270965181",appId:"1:57270965181:web:bcbc1538af30cd670e38d4"};
+var B='https://www.gstatic.com/firebasejs/10.12.2/';
+var ready=Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]).then(function(m){
+  var app=m[0].initializeApp(cfg),auth=m[1].getAuth(app),fs=m[2],fdb=fs.getFirestore(app);
+  return m[1].signInAnonymously(auth).then(function(c){return{fs:fs,fdb:fdb,uid:c.user.uid}});
+});
+function snap(d){return{id:d.id,exists:d.exists(),data:function(){return d.data()}}}
+function Q(x,path,cons){
+  function q(){return x.fs.query.apply(null,[x.fs.collection(x.fdb,path)].concat(cons))}
+  return{
+    where:function(f,o,v){return Q(x,path,cons.concat([x.fs.where(f,o,v)]))},
+    orderBy:function(f,d){return Q(x,path,cons.concat([x.fs.orderBy(f,d||'asc')]))},
+    limit:function(n){return Q(x,path,cons.concat([x.fs.limit(n)]))},
+    get:function(){return x.fs.getDocs(q()).then(function(s){return{docs:s.docs.map(snap)}})},
+    onSnapshot:function(ok,err){return x.fs.onSnapshot(q(),function(s){ok({docs:s.docs.map(snap)})},err)}
+  };
+}
+window.claude={use:function(n){
+  return ready.then(function(x){
+    if(n==='user')return{id:function(){return Promise.resolve(x.uid)}};
+    if(n==='db')return{
+      collection:function(p){return Q(x,p,[])},
+      doc:function(p){return{
+        onSnapshot:function(ok,err){return x.fs.onSnapshot(x.fs.doc(x.fdb,p),function(d){ok(snap(d))},err)},
+        set:function(data){return x.fs.setDoc(x.fs.doc(x.fdb,p),data)}
+      }}
+    };
+    return null;
+  }).catch(function(){return null});
+}};
+})();
+</script>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var out=$('out'),timer=null;
+$('start').addEventListener('click',function(){document.body.className='';window.scrollTo(0,0)});
+$('sq').addEventListener('input',function(){if(live)drawBoard()});
+$('more').addEventListener('click',function(){expanded=!expanded;if(live)drawBoard()});
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
+function pick(o,names){for(var i=0;i<names.length;i++){for(var k in o){if(k.toLowerCase()===names[i])return o[k]}}return''}
+function fmt(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60),r=s%60;return m?m+' min '+(r<10?'0':'')+r+' sec':r+' sec'}
+function estText(s){return s>=60?'about '+Math.ceil(s/60)+' minute'+(Math.ceil(s/60)>1?'s':''):'about '+s+' seconds'}
+function stop(){if(timer){clearInterval(timer);timer=null}}
+function notAvailable(note){
+  stop();
+  out.innerHTML='<div class="card"><div class="na">Not available</div><div class="lbl">'+note+'</div></div>';
+}
+function tick(ms){return new Promise(function(r){setTimeout(r,ms)})}
+
+async function findReposts(root){
+  var hits=[],stack=[root],last=performance.now(),n=0;
+  while(stack.length){
+    var node=stack.pop();
+    if(node&&typeof node==='object'){
+      if(Array.isArray(node)){for(var i=0;i<node.length;i++)stack.push(node[i])}
+      else for(var k in node){
+        var v=node[k];
+        if(/repost/i.test(k)&&Array.isArray(v))hits.push(v);else stack.push(v);
+      }
+    }
+    if(++n%2000===0&&performance.now()-last>25){await tick(0);last=performance.now()}
+  }
+  return hits;
+}
+
+async function run(file){
+  stop();
+  var mb=file.size/1048576;
+  var est=Math.max(3,Math.ceil(mb*2)+2);
+  var start=performance.now();
+  out.innerHTML='<div class="card"><div class="lbl">Counting reposts · estimated '+estText(est)+'</div><div class="clock" id="clk">0 sec</div><div class="track"><i id="pb"></i></div><div class="lbl" id="left"></div></div>';
+  timer=setInterval(function(){
+    var el=(performance.now()-start)/1000;
+    var c=$('clk');if(!c)return;
+    c.textContent=fmt(el);
+    $('pb').style.width=Math.min(95,el/est*100)+'%';
+    $('left').textContent=el<est?'About '+fmt(est-el)+' left':'Almost done…';
+  },200);
+  await tick(60);
+  var text;
+  try{text=await file.text()}catch(e){return notAvailable('Couldn’t read that file.')}
+  await tick(0);
+  var data;
+  try{data=JSON.parse(text)}catch(e){return notAvailable('That file isn’t valid JSON.')}
+  var hits=await findReposts(data);
+  var raw=[];hits.forEach(function(a){a.forEach(function(x){raw.push(x)})});
+  if(!raw.length)return notAvailable('No reposts were found in this file.');
+  var seen={},items=[];
+  raw.forEach(function(x){
+    if(!x||typeof x!=='object')return;
+    var l=String(pick(x,['link','url','videolink'])||''),d=pick(x,['date','time','timestamp']);
+    var m=l.match(/tiktok(?:v)?\.com\/.*?(\d{15,})/i);
+    if(!m)return;
+    var dt=new Date(String(d).replace(' UTC','Z').replace(' ','T'));
+    if(isNaN(dt)||dt<new Date('2020-01-01')||dt>new Date(Date.now()+864e5))return;
+    try{
+      var c=Number(BigInt(m[1])>>32n)*1000;
+      if(c<Date.UTC(2016,8,1)||c>Date.now()+864e5||dt.getTime()<c-864e5)return;
+    }catch(e){return}
+    if(seen[m[1]])return;
+    seen[m[1]]=1;items.push(x);
+  });
+  var ignored=raw.length-items.length;
+  if(!items.length)return notAvailable('No valid reposts were found in this file.');
+  var secs=(performance.now()-start)/1000;
+  stop();
+  var months={},rows=[];
+  items.forEach(function(x){
+    var d,l='';
+    if(x&&typeof x==='object'){d=pick(x,['date','time','timestamp']);l=pick(x,['link','url','videolink'])}
+    else l=String(x);
+    var dt=d?new Date(String(d).replace(' UTC','Z').replace(' ','T')):null;
+    var ok=dt&&!isNaN(dt);
+    if(ok){var k=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');months[k]=(months[k]||0)+1}
+    rows.push({d:ok?dt:null,l:l});
+  });
+  rows.sort(function(a,b){return(b.d||0)-(a.d||0)});
+  var years={};Object.keys(months).forEach(function(k){var y=k.slice(0,4);years[y]=(years[y]||0)+months[k]});
+  var mk=Object.keys(years).sort();
+  var dated=rows.filter(function(r){return r.d});
+  var first=dated.length?dated[dated.length-1].d:null;
+  var max=Math.max.apply(null,mk.map(function(k){return years[k]}).concat([1]));
+  var h='<div class="card"><div class="big">'+items.length.toLocaleString()+'</div><div class="lbl">total reposts, all time · counted in '+fmt(secs)+'</div>'+(first?'<div class="lbl">Since '+first.toLocaleDateString()+'</div>':'')+(ignored?'<div class="lbl">'+ignored+' ignored (duplicates or not valid)</div>':'')+'</div>';
+  if(mk.length){
+    h+='<div class="card"><h2>Reposts by year</h2>';
+    mk.forEach(function(k){h+='<div class="bar"><span>'+k+'</span><i style="width:'+Math.round(years[k]/max*100)+'%"></i><span style="width:auto;color:var(--text)">'+years[k]+'</span></div>'});
+    h+='</div>';
+  }
+  h+='<div class="card"><h2>Latest reposts</h2>';
+  rows.slice(0,10).forEach(function(r){
+    h+='<div class="item">'+(r.l?esc(r.l):'(no link)')+(r.d?'<small>'+r.d.toLocaleDateString()+'</small>':'')+'</div>';
+  });
+  out.innerHTML=h+'</div>';
+  lastCount=items.length;showSubmit();
+}
+var lastCount=null,db=null,uid=null,rows=[],left=10,live=false,expanded=false,me=null,outRank=null;
+function showSubmit(){var b=$('submitBox');if(!b)return;b.style.display=db&&uid&&lastCount!==null?'block':'none';$('myCount').textContent=(lastCount||0).toLocaleString()}
+function myIdx(){var m=-1;rows.forEach(function(r,i){if(r.id===uid)m=i});return m}
+function refreshOut(){
+  if(!me||!db||myIdx()>-1){outRank=null;return}
+  db.collection('board').where('count','>',me.count).limit(1000).get().then(function(s){
+    outRank=s.docs.length>=1000?'1000+':String(s.docs.length+1);
+    if(live)drawBoard();
+  }).catch(function(){});
+}
+function drawBoard(){
+  var el=$('rows'),st=el.scrollTop;el.textContent='';
+  var q=($('sq').value||'').trim().toLowerCase();
+  var medals=['🥇','🥈','🥉'];
+  function row(r,i){
+    var d=document.createElement('div');d.className='lrow'+(r&&r.id===uid?' me':'');
+    var rk=document.createElement('span');rk.textContent=i<3?medals[i]:String(i+1);
+    var nm=document.createElement('span');nm.className='nm';nm.textContent=r?r.name:'No one yet';
+    if(!r)nm.style.color='var(--muted)';
+    var ct=document.createElement('b');ct.textContent=r?r.count.toLocaleString():'—';
+    d.appendChild(rk);d.appendChild(nm);d.appendChild(ct);el.appendChild(d);
+  }
+  function youRow(){
+    if(!me)return;
+    var mi=myIdx();
+    if(mi>-1&&(mi<3||expanded))return;
+    var d=document.createElement('div');d.className='lrow me';
+    var rk=document.createElement('span');rk.textContent='#'+(mi>-1?mi+1:(outRank||'…'));
+    var nm=document.createElement('span');nm.className='nm';nm.textContent=me.name+' (you)';
+    var ct=document.createElement('b');ct.textContent=me.count.toLocaleString();
+    d.appendChild(rk);d.appendChild(nm);d.appendChild(ct);el.appendChild(d);
+  }
+  if(q){
+    var found=0;
+    rows.forEach(function(r,i){if(r.name.toLowerCase().indexOf(q)>-1){row(r,i);found++}});
+    if(!found){var p=document.createElement('div');p.className='lbl';p.textContent='No one found with that name.';el.appendChild(p)}
+  }else{
+    var n=expanded?Math.max(3,rows.length):3;
+    for(var i=0;i<n;i++){row(rows[i]||null,i);if(i===2)youRow()}
+  }
+  el.scrollTop=st;
+  var mb=$('more'),extra=Math.max(0,rows.length-3);
+  mb.style.display=q?'none':'block';
+  mb.disabled=!extra;
+  mb.textContent=expanded?'Show less':(extra?'Show more ('+extra+' more)':'Show more');
+  var mi=-1;rows.forEach(function(r,i){if(r.id===uid)mi=i});
+  $('myrank').textContent=mi>-1?'Your rank: #'+(mi+1)+' of '+rows.length+' · '+rows[mi].count.toLocaleString()+' reposts':(me?'Your rank: #'+(outRank||'…')+' · '+me.count.toLocaleString()+' reposts':(uid?'You’re not on the board yet.':''));
+}
+function boardMsg(t){var el=$('rows');el.textContent='';var p=document.createElement('div');p.className='lbl';p.textContent=t;el.appendChild(p);$('cd').textContent=''}
+(async function(){
+  if(!window.claude||!claude.use){boardMsg('The leaderboard isn’t available here.');return}
+  var u=null;
+  try{u=await claude.use('user');db=await claude.use('db')}catch(e){}
+  if(!db){boardMsg('The leaderboard isn’t available right now. Try again in a minute.');return}
+  try{uid=u?await u.id():null}catch(e){uid=null}
+  var timeout=setTimeout(function(){if(!live)boardMsg('Couldn’t load the leaderboard.')},10000);
+  db.collection('board').orderBy('count','desc').limit(200).onSnapshot(function(s){
+    rows=s.docs.map(function(d){var v=d.data()||{};return{id:d.id,name:String(v.name||'Anonymous').slice(0,20),count:Number(v.count)||0}});
+    if(!live){live=true;clearTimeout(timeout);drawBoard();left=10}
+  },function(){if(!live)boardMsg('Couldn’t load the leaderboard.')});
+  setInterval(function(){
+    if(!live)return;
+    left--;
+    if(left<=0){refreshOut();drawBoard();left=10}
+    $('cd').textContent='Refreshes in '+left+' sec';
+  },1000);
+  showSubmit();
+  if(uid){db.doc('board/'+uid).onSnapshot(function(s){
+    var v=s.exists?s.data():null;
+    me=v?{name:String(v.name||'You').slice(0,20),count:Number(v.count)||0}:null;
+    refreshOut();if(live)drawBoard();
+  },function(){})}
+  $('post').addEventListener('click',async function(){
+    var n=$('nm').value.trim().slice(0,20);
+    if(!n){$('pmsg').textContent='Enter a name first.';return}
+    if(lastCount===null||!uid)return;
+    try{
+      await db.doc('board/'+uid).set({name:n,count:lastCount,t:Date.now()});
+      $('pmsg').textContent='You’re on the board!';
+    }catch(e){$('pmsg').textContent='Couldn’t post. You may need edit access to this page.'}
+  });
+})();
+$('file').addEventListener('change',function(e){
+  var f=e.target.files[0];if(f)run(f);
+  e.target.value='';
+});
+})();
+</script>
+</body>
+</html>
